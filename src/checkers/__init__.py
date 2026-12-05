@@ -1,5 +1,5 @@
-from checkers.board import board
+from checkers.game import game
 
-def main() -> None:
+def main():
     print("Hello from checkers!")
-    board()
+    print(game())
