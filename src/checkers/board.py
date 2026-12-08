@@ -3,7 +3,6 @@ from checkers.piece import Piece
 class Board:
     def __init__(self):
         self.checkerboard = self.board_grid()
-        self.active_pieces = self.get_active_pieces()
         self.open_squares = self.get_open_playable_squares()
 
     def __repr__(self) -> str:
@@ -92,16 +91,22 @@ class Board:
             return self.checkerboard[id] == None
 
 
-    def initialize_pieces(self, x_or_o):
+    def initialize_pieces(self, player):
         bottom_starting_pos = ['A1', 'C1', 'E1', 'G1', 'B2',
             'D2', 'F2', 'H2', 'A3', 'C3', 'E3', 'G3']
         top_starting_pos = ['B8', 'D8', 'F8', 'H8', 'A7',
             'C7', 'E7', 'G7', 'B6', 'D6', 'F6', 'H6']
 
-        for pos in bottom_starting_pos:
-            self.checkerboard[pos] =  Piece('x', pos, 'man', 'bottom_to_top')
-        for pos in top_starting_pos:
-            self.checkerboard[pos] = Piece('o', pos, 'man', 'top_to_bottom')
+        if player.letter == 'x':
+            for pos in bottom_starting_pos:
+                self.checkerboard[pos] =  Piece('x', pos, 'man', 'bottom_to_top')
+            for pos in top_starting_pos:
+                self.checkerboard[pos] = Piece('o', pos, 'man', 'top_to_bottom')
+        if player.letter == 'o':
+            for pos in bottom_starting_pos:
+                self.checkerboard[pos] =  Piece('o', pos, 'man', 'bottom_to_top')
+            for pos in top_starting_pos:
+                self.checkerboard[pos] = Piece('x', pos, 'man', 'top_to_bottom')
 
     def get_playable_squares(self):
         playable_squares = []
@@ -116,7 +121,6 @@ class Board:
                 id = chr(ord('A')+j) + f'{i}'
                 playable_squares.append(id)
         return playable_squares
-
 
     def get_open_playable_squares(self):
         open_playable_squares = []
@@ -134,3 +138,16 @@ class Board:
             self.checkerboard[temp.position] = temp
         else:
             return 'square is either invalid or an opponent piece is there'
+
+    def capture_piece(self, piece, new_position, opp_piece):
+        temp = piece
+        potential_captures = piece.check_captures(self)
+        check = (opp_piece, new_position)
+
+        if check in potential_captures and new_position in self.open_squares:
+            self.checkerboard[piece.position] = None
+            self.checkerboard[opp_piece.posiiton] = None
+            temp.position = new_position
+            self.checkerboard[temp.position] = temp
+        else:
+            return 'invalid capture'
