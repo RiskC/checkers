@@ -46,7 +46,7 @@ def game() -> str:
             print(f'moves: {piece.check_moves(board)} captures: {piece.check_captures(board)}\n')
         elif piece.check_moves(board) and not piece.check_captures(board):
             print(f'moves: {piece.check_moves(board)}\n')
-        elif not piece.check_moves(board)  and piece.check_capture(board):
+        elif not piece.check_moves(board) and piece.check_captures(board):
             print(f'{piece.check_captures(board)}\n')
         else:
             print('do we have a winnner?!')
@@ -74,8 +74,8 @@ def game() -> str:
             opp_captured_input = player.get_input()
             print('now please input the position you will land at')
             landing_pos = player.get_input()
-            if landing_pos in piece.check_captures(board):
-                board.capture_piece(piece, landing_pos,opp_captured_input)
+            if landing_pos == (piece.check_captures(board))[0][1]:
+                board.capture_piece(piece, landing_pos)
                 print(board.print_board())
                 print(f'\n{opp_captured_input} captured by {old_position}')
         else:
@@ -83,18 +83,20 @@ def game() -> str:
             continue
 
 
-        computer_piece_poistion = computer.make_computer_piece_choice(board)
-        computer_piece_obj = board.checkerboard[computer_piece_poistion]
-
-        computer_move = computer.computer_move_choice(board)
-        print(computer_piece_poistion)
+        computer_selected_piece, computer_selected_move, move_type = computer.computer_move(board)
+        computer_piece_obj = board.checkerboard[computer_selected_piece]
+        print(computer_selected_piece)
+        print(computer_selected_move)
         print(computer_piece_obj)
-        print(computer_move)
 
-        if computer_move in computer_piece_obj.check_moves(board):
-            board.move_piece(computer_piece_obj, computer_move)
+        if move_type == 'move':
+            board.move_piece(computer_piece_obj, computer_selected_move)
             print(board.print_board())
-            print(f'computer moved {computer_piece_poistion} to {computer_move}')
+            print(f'computer moved {computer_selected_piece} to {computer_selected_move}')
+        elif move_type == 'capture':
+            board.capture_piece(computer_piece_obj, computer_selected_move)
+            print(board.print_board())
+            print(f'computer moved {computer_selected_piece} to {computer_selected_move}')
 
         print("your move. input another move, in letters and digits")
 

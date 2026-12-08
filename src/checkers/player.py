@@ -1,3 +1,4 @@
+from ast import Return
 import random
 
 class Player:
@@ -38,22 +39,28 @@ class Computer(Player):
     def random_moves(self, moves):
         return random.choice(moves)
 
-    def make_computer_piece_choice(self,board):
-        computer_pieces_on_board = self.pieces_on_board(board)
-        computer_piece = self.random_moves(computer_pieces_on_board)
-        #just the id / position
-        return computer_piece
 
+    def computer_move(self, board):
+        computer_pieces = self.pieces_on_board(board)
 
+        piece_has_move = []
 
-    def computer_move_choice(self, board):
-        computer_move_choices = []
+        for piece in computer_pieces:
+            p = board.checkerboard[piece]
+            if p.check_moves(board) or p.check_captures(board):
+                piece_has_move.append(piece)
+            else:
+                print('computer thinking...')
 
-        computer_piece = self.make_computer_piece_choice(board)
-        computer_piece_obj = board.checkerboard[computer_piece]
-        computer_move_choices.extend(computer_piece_obj.check_moves(board))
-        computer_move_choices.extend(computer_piece_obj.check_captures(board))
+        computer_selected_piece = self.random_moves(piece_has_move)
+        computer_selected_piece_obj = board.checkerboard[computer_selected_piece]
+        moves = []
+        moves.extend(computer_selected_piece_obj.check_moves(board))
+        moves.extend(computer_selected_piece_obj.check_captures(board))
 
-        computer_move = self.random_moves(computer_move_choices)
+        computer_selected_move = self.random_moves(moves)
 
-        return computer_move
+        if type(computer_selected_move) == str:
+            return (computer_selected_piece,computer_selected_move, 'move')
+        if type(computer_selected_move) == tuple:
+            return (computer_selected_piece,computer_selected_move, 'capture')

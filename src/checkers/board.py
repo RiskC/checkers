@@ -1,9 +1,10 @@
+import sys
 from checkers.piece import Piece
 
 class Board:
     def __init__(self):
         self.checkerboard = self.board_grid()
-        self.open_squares = self.get_open_playable_squares()
+
 
     def __repr__(self) -> str:
         return f'{Board}'
@@ -132,22 +133,26 @@ class Board:
     def move_piece(self, piece, new_position):
         temp = piece
 
-        if new_position in self.open_squares and (new_position in piece.check_moves(self)):
+        if new_position in self.get_open_playable_squares() and (new_position in piece.check_moves(self)):
             self.checkerboard[piece.position] = None
             temp.position = new_position
             self.checkerboard[temp.position] = temp
         else:
             return 'square is either invalid or an opponent piece is there'
 
-    def capture_piece(self, piece, new_position, opp_piece):
+    def capture_piece(self, piece, new_position):
         temp = piece
-        potential_captures = piece.check_captures(self)
-        check = (opp_piece, new_position)
+        captured_and_landings = piece.check_captures(self)
 
-        if check in potential_captures and new_position in self.open_squares:
-            self.checkerboard[piece.position] = None
-            self.checkerboard[opp_piece.posiiton] = None
-            temp.position = new_position
-            self.checkerboard[temp.position] = temp
-        else:
-            return 'invalid capture'
+        for cl in captured_and_landings:
+            if new_position == cl[1]:
+                res = cl
+                self.checkerboard[piece.position] = None
+                self.checkerboard[res[0]] = None
+                temp.position = res[1]
+                self.checkerboard[temp.position] = temp
+                break
+            else:
+                print('whoops something broke! sorry')
+                print('insert more credits')
+                sys.exit(1)

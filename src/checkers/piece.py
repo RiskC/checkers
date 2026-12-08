@@ -34,12 +34,11 @@ class Piece:
             if square not in board.checkerboard:
                 squares_delta_away.pop(squares_delta_away.index(square))
 
-
         return squares_delta_away
 
     def check_moves(self, board):
         adjacent_squares = self.squares_delta_distance_away(board, 1)
-        open_playable_squares = board.open_squares
+        open_playable_squares = board.get_open_playable_squares()
         res = []
         for pm in adjacent_squares:
             if pm in open_playable_squares:
@@ -55,19 +54,29 @@ class Piece:
                 opponents.append(square)
         return opponents
 
-
     def check_captures(self, board):
-        adajacent_opponents = self.check_adjacent_opponent(board)
-        squares_two_away = self.squares_delta_distance_away(board,2)
-        open_squares = board.open_squares
+        squares_one_away = self.squares_delta_distance_away(board,1)
+        adjacent_opponents = self.check_adjacent_opponent(board)
+        playable_squares = board.get_playable_squares()
+        open_squares = board.get_open_playable_squares()
 
-        for square in squares_two_away:
-            if square not in open_squares:
-                squares_two_away.pop(squares_two_away.index(square))
+        origin_id = self.position
+        captured_and_landings = []
+        for square in squares_one_away:
+            if square in adjacent_opponents and square in playable_squares:
+                letter_origin_offset = ord(square[0]) - ord(origin_id[0])
+                number_origin_offset = ord(square[1]) - ord(origin_id[1])
 
-        potential_captures = list(zip(adajacent_opponents,squares_two_away))
+                landing_letter = chr(ord(origin_id[0]) + letter_origin_offset * 2)
+                landing_number = chr(ord(origin_id[1]) + number_origin_offset * 2)
+                landing = landing_letter+landing_number
 
-        return potential_captures
+                if landing in open_squares:
+                    con = (square, landing)
+                    captured_and_landings.append(con)
+
+        return captured_and_landings
+
 
 
 class King(Piece):
