@@ -140,19 +140,11 @@ class Board:
         else:
             return 'square is either invalid or an opponent piece is there'
 
-    def capture_piece(self, piece, new_position):
+    def capture_piece(self, piece, capture_and_landing):
         temp = piece
-        captured_and_landings = piece.check_captures(self)
+        opponent_captured, landing = capture_and_landing
 
-        for cl in captured_and_landings:
-            if new_position == cl[1]:
-                res = cl
-                self.checkerboard[piece.position] = None
-                self.checkerboard[res[0]] = None
-                temp.position = res[1]
-                self.checkerboard[temp.position] = temp
-                break
-            else:
-                print('whoops something broke! sorry')
-                print('insert more credits')
-                sys.exit(1)
+        self.checkerboard[piece.position] = None
+        self.checkerboard[opponent_captured] = None
+        temp.position = landing
+        self.checkerboard[temp.position] = temp

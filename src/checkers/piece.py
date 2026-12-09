@@ -30,11 +30,12 @@ class Piece:
                 letter_id_minus_delta+number_id_minus_delta
             ]
 
+        res = []
         for square in squares_delta_away:
-            if square not in board.checkerboard:
-                squares_delta_away.pop(squares_delta_away.index(square))
+            if square in board.checkerboard:
+                res.append(square)
 
-        return squares_delta_away
+        return res
 
     def check_moves(self, board):
         adjacent_squares = self.squares_delta_distance_away(board, 1)
