@@ -1,7 +1,7 @@
-# Checkers In Da Terminal
+# Terminal Checkers
 American Checkers / English Draughts on 8x8 board 
 
-### why?
+## why?
 while studying i would catch myself playing the computer in checkers...so i figured why not build checkers in the terminal instead of going to the internet 
 
 #### rules
@@ -15,4 +15,3 @@ while studying i would catch myself playing the computer in checkers...so i figu
 - X's and O's are kings 
 - Men become kings once they reach the opposite end of the board aka king's row
 - King Pieces can move forward and backwards
--

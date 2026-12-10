@@ -1,4 +1,3 @@
-import sys
 from checkers.piece import King, Piece
 
 class Board:
@@ -94,11 +93,11 @@ class Board:
         self.checkerboard = self.board_grid()
         return self.print_board()
 
-    def get_square_contents(self, id)-> Piece | str:
+    def get_square_contents(self, id)-> Piece | bool:
         if id in self.checkerboard:
             return self.checkerboard[id]
         else:
-            return 'invalid square ID'
+            return False
 
     def is_square_empty(self, id):
         if id in self.checkerboard:

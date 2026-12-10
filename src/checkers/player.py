@@ -1,6 +1,4 @@
 import random
-import sys
-
 
 class Player:
     def __init__(self, letter, piece_count: int | None, king_count: int| None, opp_captured: int | None):
@@ -20,15 +18,17 @@ class Player:
 
     def print_player_moves(self, player_input, board, captures_check):
         piece = board.get_square_contents(player_input)
-
+        cap_landings = []
+        for landings in piece.check_captures(board):
+            cap_landings.append(landings[1])
         if captures_check:
-            print(f'captures: {piece.check_captures(board)}\n')
+            print(f'captures: {cap_landings}\n')
         elif not captures_check and self.check_for_moves(board):
             print(f'moves: {piece.check_moves(board)}\n')
 
     def get_player_move_decision(self, player_input, board, captures_check):
-        piece_has_move = self.check_for_moves(board)
-        if len(piece_has_move) < 1:
+        pieces_have_moves = self.check_for_moves(board)
+        if len(pieces_have_moves) < 1:
             return False
 
         piece = board.get_square_contents(player_input)
@@ -48,20 +48,7 @@ class Player:
             if bingo:
                 board.capture_piece(piece, bingo)
                 print(board.print_board())
-
-                while piece.check_captures(board):
-                    print(f'must take additional captures: {piece.check_captures(board)}')
-                    player_input = self.get_input(board)
-                    check = False
-                    for element in piece.check_captures(board):
-                        if player_input == element[1]:
-                            yay = element
-                            board.capture_piece(piece, yay)
-                            print(board.print_board())
-                            check = True
-                    if check == False:
-                        print("invalid move, try again")
-                        continue
+                self.check_multi_jump_player(board,piece)
                 return piece.position
             else:
                 print('must input valid capture')
@@ -70,6 +57,8 @@ class Player:
             board.move_piece(piece, move_decision)
             print(board.print_board())
             return move_decision
+        else:
+            return False
 
     def pieces_on_board(self, board):
         pieces_on_board = board.get_active_pieces_ids()
@@ -109,6 +98,27 @@ class Player:
                 return captures
         return []
 
+    def check_multi_jump_player(self, board, piece):
+        while piece.check_captures(board):
+            cap_landings = []
+            for landings in piece.check_captures(board):
+                cap_landings.append(landings[1])
+            print(f'must take additional captures: {cap_landings}')
+            player_input = self.get_input(board)
+
+            yay = None
+            for element in piece.check_captures(board):
+                if player_input == element[1]:
+                    yay = element
+                    break
+            if yay is None:
+                print("invalid move, try again")
+                continue
+            board.capture_piece(piece, yay)
+            if board.king_piece(piece) is None:
+                break
+            print(board.print_board())
+        return piece.position
 
 class Computer(Player):
     def __init__(self, letter, piece_count, king_count, opp_captured):
@@ -116,6 +126,15 @@ class Computer(Player):
 
     def random_moves(self, moves):
         return random.choice(moves)
+
+    def check_multi_jump_computer(self, board, piece):
+        while piece.check_captures(board):
+            additional_captures = piece.check_captures(board)
+            pick = self.random_moves(additional_captures)
+            board.capture_piece(piece, pick)
+            if board.king_piece(piece) is None:
+                break
+            print(board.print_board())
 
     def computer_move(self, board, captures_check):
         piece_has_move = self.check_for_moves(board)
@@ -131,11 +150,7 @@ class Computer(Player):
             board.capture_piece(computer_selected_piece_obj, computer_selected_move)
             print(board.print_board())
 
-            while computer_selected_piece_obj.check_captures(board):
-                additional_captures = computer_selected_piece_obj.check_captures(board)
-                pick = self.random_moves(additional_captures)
-                board.capture_piece(computer_selected_piece_obj, pick)
-                print(board.print_board())
+            self.check_multi_jump_computer(board,computer_selected_piece_obj)
             print(f'computer moved to {computer_selected_piece_obj.position}')
             return computer_selected_piece_obj
 
