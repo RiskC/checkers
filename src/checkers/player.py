@@ -72,7 +72,7 @@ class Player:
             return move_decision
 
     def pieces_on_board(self, board):
-        pieces_on_board = board.get_active_pieces()
+        pieces_on_board = board.get_active_pieces_ids()
         pieces = []
 
         for p in pieces_on_board:
@@ -148,3 +148,4 @@ class Computer(Player):
             board.move_piece(computer_piece_obj, computer_selected_move)
             print(board.print_board())
             print(f'computer moved {computer_selected_piece} to {computer_selected_move}')
+            return computer_selected_piece_obj

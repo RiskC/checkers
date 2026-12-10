@@ -1,12 +1,11 @@
 class Piece:
-    def __init__(self, letter: str, position: str, status: str | None, direction: str | None):
+    def __init__(self, letter: str, position: str, direction: str | None):
         self.letter =  letter
         self.position = position
-        self.status = status
         self.direction = direction
 
     def __repr__(self) -> str:
-        return f'Piece: {self.letter}, {self.position}, {self.status}'
+        return f'Piece: {self.letter}, {self.position}, {self.direction}'
 
     def squares_delta_distance_away(self, board, delta: int):
         id = self.position
@@ -27,6 +26,13 @@ class Piece:
         if self.direction == 'top_to_bottom':
             squares_delta_away = [letter_id_plus_delta+number_id_minus_delta,
                 letter_id_minus_delta+number_id_minus_delta
+            ]
+        if self.direction == 'bidirectional':
+            squares_delta_away = [
+                letter_id_plus_delta+number_id_plus_delta,
+                letter_id_plus_delta+number_id_minus_delta,
+                letter_id_minus_delta+number_id_minus_delta,
+                letter_id_minus_delta+number_id_plus_delta
             ]
 
         res = []
@@ -78,5 +84,18 @@ class Piece:
         return captured_and_landings
 
 class King(Piece):
-    def __init__(self, letter, position, status, direction):
-        super().__init__(letter, position, 'king', direction)
+    def __init__(self, letter, position, direction):
+        super().__init__(letter, position, direction)
+
+
+    def squares_delta_distance_away(self, board, delta: int):
+        return super().squares_delta_distance_away(board, delta)
+
+    def check_moves(self, board):
+        return super().check_moves(board)
+
+    def check_adjacent_opponent(self, board):
+        return super().check_adjacent_opponent(board)
+
+    def check_captures(self, board):
+        return super().check_captures(board)

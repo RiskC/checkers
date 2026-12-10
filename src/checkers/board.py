@@ -1,5 +1,5 @@
 import sys
-from checkers.piece import Piece
+from checkers.piece import King, Piece
 
 class Board:
     def __init__(self):
@@ -9,7 +9,6 @@ class Board:
         return f'{Board}'
 
     def board_grid(self):
-
         column_n:int = 8
         row_n: int = 8
         board_grid:dict = {}
@@ -40,14 +39,14 @@ class Board:
                     # look up what the piece holds and print it
                     if value.letter == 'x':
                         squares.append(side_border)
-                        if value.status == 'king':
+                        if isinstance(value, King) == True:
                             squares.append('X')
                         else:
                             squares.append('x')
 
                     elif value.letter == 'o':
                         squares.append(side_border)
-                        if value.status == 'king':
+                        if isinstance(value, King) == True:
                             squares.append('O')
                         else:
                             squares.append('o')
@@ -67,7 +66,24 @@ class Board:
 
         return f'{top_border}\n{"".join(squares)}\n{bottom_border}\n{letters_x_axis}'
 
-    def get_active_pieces(self):
+    def initialize_pieces(self, player):
+        bottom_starting_pos = ['A1', 'C1', 'E1', 'G1', 'B2',
+            'D2', 'F2', 'H2', 'A3', 'C3', 'E3', 'G3']
+        top_starting_pos = ['B8', 'D8', 'F8', 'H8', 'A7',
+            'C7', 'E7', 'G7', 'B6', 'D6', 'F6', 'H6']
+
+        if player.letter == 'x':
+            for pos in bottom_starting_pos:
+                self.checkerboard[pos] =  Piece('x', pos, 'bottom_to_top')
+            for pos in top_starting_pos:
+                self.checkerboard[pos] = Piece('o', pos, 'top_to_bottom')
+        if player.letter == 'o':
+            for pos in bottom_starting_pos:
+                self.checkerboard[pos] =  Piece('o', pos, 'bottom_to_top')
+            for pos in top_starting_pos:
+                self.checkerboard[pos] = Piece('x', pos, 'top_to_bottom')
+
+    def get_active_pieces_ids(self):
         active_pieces = []
         for key in self.checkerboard:
             if self.checkerboard[key] != None:
@@ -87,23 +103,6 @@ class Board:
     def is_square_empty(self, id):
         if id in self.checkerboard:
             return self.checkerboard[id] == None
-
-    def initialize_pieces(self, player):
-        bottom_starting_pos = ['A1', 'C1', 'E1', 'G1', 'B2',
-            'D2', 'F2', 'H2', 'A3', 'C3', 'E3', 'G3']
-        top_starting_pos = ['B8', 'D8', 'F8', 'H8', 'A7',
-            'C7', 'E7', 'G7', 'B6', 'D6', 'F6', 'H6']
-
-        if player.letter == 'x':
-            for pos in bottom_starting_pos:
-                self.checkerboard[pos] =  Piece('x', pos, 'man', 'bottom_to_top')
-            for pos in top_starting_pos:
-                self.checkerboard[pos] = Piece('o', pos, 'man', 'top_to_bottom')
-        if player.letter == 'o':
-            for pos in bottom_starting_pos:
-                self.checkerboard[pos] =  Piece('o', pos, 'man', 'bottom_to_top')
-            for pos in top_starting_pos:
-                self.checkerboard[pos] = Piece('x', pos, 'man', 'top_to_bottom')
 
     def get_playable_squares(self):
         playable_squares = []
@@ -128,19 +127,44 @@ class Board:
 
     def move_piece(self, piece, new_position):
         temp = piece
-
-        if new_position in self.get_open_playable_squares() and (new_position in piece.check_moves(self)):
+        open_playable_squares = self.get_open_playable_squares()
+        #check to see if new pos is a dark square and whether it is a valid move for the piece
+        if (new_position in open_playable_squares) and (new_position in piece.check_moves(self)):
             self.checkerboard[piece.position] = None
             temp.position = new_position
             self.checkerboard[temp.position] = temp
         else:
-            return 'square is either invalid or an opponent piece is there'
+            return False
 
     def capture_piece(self, piece, capture_and_landing):
         temp = piece
         opponent_captured, landing = capture_and_landing
+        open_playable_squares = self.get_open_playable_squares()
 
-        self.checkerboard[piece.position] = None
-        self.checkerboard[opponent_captured] = None
-        temp.position = landing
-        self.checkerboard[temp.position] = temp
+        if landing in open_playable_squares:
+            self.checkerboard[piece.position] = None
+            self.checkerboard[opponent_captured] = None
+            temp.position = landing
+            self.checkerboard[temp.position] = temp
+        else:
+            return False
+
+    def king_rows_squares(self):
+        playable_squares = self.get_playable_squares()
+        kings_row = []
+        for square in playable_squares:
+            if square[1] == '1' or square[1] == '8':
+                kings_row.append(square)
+        return kings_row
+
+    def king_piece(self, piece):
+        king_row_squares = self.king_rows_squares()
+        if piece.position in king_row_squares:
+            piece_number = piece.position[1]
+            if (piece_number == '8' and piece.direction == 'bottom_to_top') or (piece_number == '1' and piece.direction == 'top_to_bottom'):
+                temp = piece
+                self.checkerboard[piece.position] = King(temp.letter, temp.position, 'bidirectional')
+            else:
+                return False
+        else:
+            return False

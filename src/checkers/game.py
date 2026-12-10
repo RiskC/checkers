@@ -42,15 +42,18 @@ def game() -> str:
         print("where would you like to move this piece?")
 
         player_move = player.get_player_move_decision(move, board,captures_check)
-        if player_move == False:
+        if player_move == False or None:
             continue
         print(f"you moved {old_position} to {player_move}")
+        piece = board.checkerboard[player_move]
+        board.king_piece(piece)
 
         computer_captures_check = computer.mandatory_capture_check(board)
         computer_move = computer.computer_move(board, computer_captures_check)
         if computer_move == False:
             print('computer ran out of moves, you win!')
             break
+        board.king_piece(computer_move)
         player.update_piece_count(board)
         computer.update_piece_count(board)
         print("your move. input another move, in letters and digits")
