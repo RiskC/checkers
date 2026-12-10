@@ -5,7 +5,6 @@ class Board:
     def __init__(self):
         self.checkerboard = self.board_grid()
 
-
     def __repr__(self) -> str:
         return f'{Board}'
 
@@ -22,7 +21,6 @@ class Board:
                 board_grid[id] = None
         return board_grid
 
-
     def print_board(self):
         squares: list = []
         letters_x_axis = "   a b c d e f g h"
@@ -30,9 +28,7 @@ class Board:
         bottom_border: str = "   ⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺⎺ "
         side_border: str = "|"
         square = "|_"
-
         # i is digit, j is letter for board_keys ids
-
         for i in range(8,0,-1):
             squares.append(str(i))
             squares.append(" ")
@@ -44,11 +40,17 @@ class Board:
                     # look up what the piece holds and print it
                     if value.letter == 'x':
                         squares.append(side_border)
-                        squares.append('x')
+                        if value.status == 'king':
+                            squares.append('X')
+                        else:
+                            squares.append('x')
 
                     elif value.letter == 'o':
                         squares.append(side_border)
-                        squares.append('o')
+                        if value.status == 'king':
+                            squares.append('O')
+                        else:
+                            squares.append('o')
 
                 elif self.checkerboard[id] == None and i == 1:
                     squares.append(side_border)
@@ -60,12 +62,10 @@ class Board:
                 squares.append(side_border)
                 squares.append("\n")
 
-
             else:
                 squares.append(side_border)
 
         return f'{top_border}\n{"".join(squares)}\n{bottom_border}\n{letters_x_axis}'
-
 
     def get_active_pieces(self):
         active_pieces = []
@@ -74,11 +74,9 @@ class Board:
                 active_pieces.append(key)
         return active_pieces
 
-
     def reset_board(self):
         self.checkerboard = self.board_grid()
         return self.print_board()
-
 
     def get_square_contents(self, id)-> Piece | str:
         if id in self.checkerboard:
@@ -86,11 +84,9 @@ class Board:
         else:
             return 'invalid square ID'
 
-
     def is_square_empty(self, id):
         if id in self.checkerboard:
             return self.checkerboard[id] == None
-
 
     def initialize_pieces(self, player):
         bottom_starting_pos = ['A1', 'C1', 'E1', 'G1', 'B2',

@@ -8,7 +8,6 @@ class Piece:
     def __repr__(self) -> str:
         return f'Piece: {self.letter}, {self.position}, {self.status}'
 
-
     def squares_delta_distance_away(self, board, delta: int):
         id = self.position
 
@@ -78,8 +77,6 @@ class Piece:
 
         return captured_and_landings
 
-
-
 class King(Piece):
-    def __init(self, letter, position, status, direction):
-        super().__init__(letter, position, 'King', direction)
+    def __init__(self, letter, position, status, direction):
+        super().__init__(letter, position, 'king', direction)

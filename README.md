@@ -1,5 +1,5 @@
 # Checkers In Da Terminal
-Checkers / Draughts on 8x8 board 
+American Checkers / English Draughts on 8x8 board 
 
 ### why?
 while studying i would catch myself playing the computer in checkers...so i figured why not build checkers in the terminal instead of going to the internet 
@@ -7,7 +7,7 @@ while studying i would catch myself playing the computer in checkers...so i figu
 #### rules
 - 8x8 board
 - 64 squares in total
-- game is played on one 'color' only 
+- game is played on dark squares only 
 - 24 game pieces (x's and o's), 12 per player
 - All moves are diagonal only
 - x's and o's are men
