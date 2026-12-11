@@ -12,7 +12,7 @@ class Player:
         text = text.strip().capitalize()
         valid_squares = board.get_playable_squares()
         if text not in valid_squares:
-            print("invalid move, try again")
+            print("Invalid move, try again!")
             return False
         return text
 
@@ -22,9 +22,9 @@ class Player:
         for landings in piece.check_captures(board):
             cap_landings.append(landings[1])
         if captures_check:
-            print(f'captures: {cap_landings}\n')
+            print(f'Captures: {cap_landings}\n')
         elif not captures_check and self.check_for_moves(board):
-            print(f'moves: {piece.check_moves(board)}\n')
+            print(f'Moves: {piece.check_moves(board)}\n')
 
     def get_player_move_decision(self, player_input, board, captures_check):
         pieces_have_moves = self.check_for_moves(board)
@@ -34,7 +34,7 @@ class Player:
         piece = board.get_square_contents(player_input)
         capture_tuples = self.capture_tuples(piece, captures_check)
         if not capture_tuples and captures_check:
-            print("cant capture with this piece")
+            print(" You can't capture with this piece!")
             return False
         moves = piece.check_moves(board)
         move_decision = self.get_input(board)
@@ -51,7 +51,7 @@ class Player:
                 self.check_multi_jump_player(board,piece)
                 return piece.position
             else:
-                print('must input valid capture')
+                print('Must input valid capture!')
                 return False
         elif move_decision in moves:
             board.move_piece(piece, move_decision)
@@ -103,7 +103,7 @@ class Player:
             cap_landings = []
             for landings in piece.check_captures(board):
                 cap_landings.append(landings[1])
-            print(f'must take additional captures: {cap_landings}')
+            print(f'Must take additional captures: {cap_landings}')
             player_input = self.get_input(board)
 
             yay = None
@@ -112,7 +112,7 @@ class Player:
                     yay = element
                     break
             if yay is None:
-                print("invalid move, try again")
+                print("Invalid move, try again!")
                 continue
             board.capture_piece(piece, yay)
             if board.king_piece(piece) is None:
@@ -151,7 +151,7 @@ class Computer(Player):
             print(board.print_board())
 
             self.check_multi_jump_computer(board,computer_selected_piece_obj)
-            print(f'computer moved to {computer_selected_piece_obj.position}')
+            print(f'Computer moved to {computer_selected_piece_obj.position}.')
             return computer_selected_piece_obj
 
         else:
@@ -162,5 +162,5 @@ class Computer(Player):
             computer_piece_obj = board.checkerboard[computer_selected_piece]
             board.move_piece(computer_piece_obj, computer_selected_move)
             print(board.print_board())
-            print(f'computer moved {computer_selected_piece} to {computer_selected_move}')
+            print(f'Computer moved {computer_selected_piece} to {computer_selected_move}.')
             return computer_selected_piece_obj
